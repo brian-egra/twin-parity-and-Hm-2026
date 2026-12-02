@@ -1,0 +1,823 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{patterns}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Unconditional Localization of Twin-Prime Parity Defects and Improved Bounded Gaps Between Many Primes},
+  pdfauthor={Brian Daley},
+  pdfsubject={Analytic Number Theory},
+  pdfcreator={},
+  pdfproducer={}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\title{\textbf{Unconditional Localization of Twin-Prime Parity Defects and Improved Bounded Gaps Between Many Primes}}
+\author{Brian Daley\\
+\small Egra\\
+\small \texttt{brian@egra.ai}}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish two unconditional localization theorems for twin-prime parity defects and one conditional improvement for bounded gaps between many primes, accompanied by exact rational Farkas certificates and degree-$22$, $265$-bit interval-arithmetic enclosures verifiable without external linear-programming solvers.
+
+First, we sharpen unconditionally the localization of the twin-prime critical-divisor parity-defect distribution $D$ introduced by Pouly (\texttt{hexagon:2611.01206v1}, November 2026). Applying Heath-Brown's identity to the \emph{longer} modulus divisor, followed by Cauchy--Schwarz, exact modulus reciprocity, and the classical Deshouillers--Iwaniec spectral estimates with the Kim--Sarnak bound $\theta_{\max} \le 7/32$ (packaged via Pascadi, \texttt{arXiv:2505.00653}), we shrink the admissible support from $7\min(x,y) + 6\max(x,y) \ge 7$ to
+\[
+  \mathcal{P}_{\mathrm{new}}
+  := \bigl\{ (x,y) \in [\tfrac{1}{2}, 1]^2 : 2\min(x,y) + 5\max(x,y) \ge 4 \bigr\},
+\]
+which lies strictly inside the relative interior of Pouly's region ($7a+6b \ge 71/10 > 7$), moves the diagonal vertex from $(7/13, 7/13)$ to $(4/7, 4/7)$ and the edge vertex from $(1/2, 7/12)$ to $(1/2, 3/5)$, improves the diagonal Laplace decay from $e^{-(14/13)m}$ to $e^{-(11/10)m}$, improves the equal-order generalized von Mangoldt error base from $36/169$ to $1/5$, and widens the reflection separation gap from $2/13$ to $1/5$, with zero spectral penalty relative to Selberg's eigenvalue conjecture. All $18$ piecewise-linear off-diagonal branches are certified symbolically over $\Q$. Second, using only Heath-Brown's identity, Cauchy--Schwarz, and the classical Weil bound (with no Kuznetsov formula or fourth-moment reciprocal bound), we unconditionally exclude the open region $5\max(x,y) + 2\min(x,y) < 4$ and $4\max(x,y) + 11\min(x,y) < 8$, which already reaches the edge vertex $(1/2, 3/5)$.
+
+Third, conditionally on Hypothesis~A4—the unrefereed finite-exceptional four-cycle Type~III estimate (Proposition~3.1 of the October 2026 UCLA expository bundle hosted by R.~Sharifi, treated as Hypothesis~A4 by Allahyar and Yianni, Zenodo \texttt{24430219}, November 2026)—and introducing no further hypotheses beyond that smooth-moduli framework, we pair the bundle's sharp five-prime addback minorant $1_{\PP} - 24\cdot 1_{\mathcal{S}_5(a;x)}$ with the Baker--Irving/Stadlmann transfer to lower the conditional bound $H_m \ll \exp(3.7877\,m)$ to $H_m \ll \exp(3.78537\,m)$ at the bundle's published parameter point and to $H_m \ll \exp(3.78532\,m)$ ($C \le 3.7853109474$) inside $\theta < 93/176$. The established unconditional benchmark for $H_m$ remains Stadlmann's $H_m \ll \exp(3.8075\,m)$ (2025), while the twin-prime conjecture ($H_1 = 2$) and the gap threshold $H_1 \le 176$ remain open.
+\end{abstract}
+
+\section{Introduction and Statement of Results}
+
+\subsection{Twin-prime critical-divisor weights and parity defects}
+
+For an integer $m > 1$ and $s \in \C$, define the analytic divisor weight and its logarithmic derivative
+\[
+  H_s(m) := \prod_{p \mid m} (1 - p^{-s}) = \sum_{d \mid m} \mu(d)\,d^{-s},
+  \qquad
+  W_s(m) := \partial_s H_s(m) = -\sum_{d \mid m} \mu(d)(\log d)\,d^{-s}.
+\]
+At $s = 0$, $W_0 = \Lambda$ is the classical von Mangoldt function, while for general $s$ the normalized totient $\phi_s(m) = m^s H_s(m)$ generates the generalized von Mangoldt functions $\Lambda_j = \mu * (\log^j)$ via $\phi_s(m) = \sum_{j \ge 1} \Lambda_j(m) s^j / j!$. Let $L := \log X$, $\E_X f := X^{-1} \sum_{X < n \le 2X} f(n)$, and let
+\[
+  \mathfrak{S} := 2 \prod_{p > 2} \left(1 - \frac{1}{(p-1)^2}\right)
+\]
+be the twin-prime singular series. Following Pouly~\cite{Pouly2026}, consider the rescaled two-site primitive and correlation at the critical scale $s = t/L$:
+\begin{align*}
+  J_X(z, w) &:= \frac{L^2}{\mathfrak{S}}\,\E_X\bigl[H_{z/L}(n)\,H_{w/L}(n+2)\bigr], \\
+  M_X(t, u) &:= \frac{1}{\mathfrak{S}}\,\E_X\bigl[W_{t/L}(n)\,W_{u/L}(n+2)\bigr]
+  = \partial_z \partial_w J_X(t, u).
+\end{align*}
+Pouly~\cite[Theorem~1.1]{Pouly2026} proved that along any subsequence $X \to \infty$ one may extract a locally uniform limit $J_X(z, w) \to zw + \mathcal{L} D(z, w)$ and $M_X(t, u) \to 1 + F(t, u)$ with $F = \mathcal{L}(xyD)$, where $\mathcal{L} D(z, w) = \langle D, e^{-zx - wy}\rangle$ is the Laplace transform of a compactly supported defect distribution $D$ on $[0, 1]^2$. Individual Bombieri--Vinogradov/Motohashi estimates in each coordinate localize $\supp D \subset [1/2, 1]^2$. Using Heath-Brown's identity on the shorter divisor, Irving's fourth-moment bound for reciprocal sums~\cite{Irving2014}, and elementary Weil estimates, Pouly~\cite[Proposition~3.3]{Pouly2026} obtained the unconditional support restriction
+\[
+  \supp D \subset \mathcal{P}_{\mathrm{Pouly}}
+  := \bigl\{ (x,y) \in [\tfrac{1}{2}, 1]^2 : 7\min(x,y) + 6\max(x,y) \ge 7 \bigr\}.
+\]
+
+Our first main theorem shrinks this unconditional localization region substantially by shifting the Heath-Brown factorization onto the \emph{longer} modulus divisor and bringing the spectral theory of Kloosterman sums (Deshouillers--Iwaniec~\cite{DeshouillersIwaniec1982} and Kim--Sarnak~\cite{KimSarnak2003}, via Pascadi~\cite{Pascadi2025}) to bear after Cauchy--Schwarz and modulus reciprocity.
+
+\begin{theorem}[Unconditional Twin-Prime Parity-Defect Localization]\label{thm:A1}
+Every subsequential critical-divisor parity-defect distribution $D$ of $J_X$ satisfies unconditionally
+\[
+  \supp D \;\subset\; \mathcal{P}_{\mathrm{new}}
+  := \Bigl\{ (x, y) \in \bigl[\tfrac{1}{2}, 1\bigr]^2 : 2\min(x, y) + 5\max(x, y) \ge 4 \Bigr\}.
+\]
+Equivalently, every limit of the nonzero-frequency shifted-divisor sum vanishes on an open $\R^2$-neighborhood of every point $(u, v) \in [\tfrac{1}{2}, 1]^2$ satisfying $2\min(u, v) + 5\max(u, v) < 4$, with an explicit power saving $O_\varepsilon(X^{-(1/40)(4 - 2\min(u,v) - 5\max(u,v)) + O(\varepsilon)})$ and uniform off-diagonal spectral saving slope $1/8$ across all $18$ piecewise-linear branches. Moreover, replacing the Kim--Sarnak bound $\theta_{\max} \le 7/32$ by Selberg's eigenvalue conjecture $\theta_{\max} = 0$ leaves the boundary $2\min(x, y) + 5\max(x, y) = 4$ unchanged.
+\end{theorem}
+
+The geometry of $\mathcal{P}_{\mathrm{new}}$ differs qualitatively from $\mathcal{P}_{\mathrm{Pouly}}$: because the oblique boundary $2a + 5b = 4$ has slope $-2/5$ (flatter than $-1$, in contrast to Pouly's slope $-7/6$), both the linear functional $x+y$ and the symmetric product $(1-x)(1-y)$ attain their extrema on $\mathcal{P}_{\mathrm{new}}$ at the edge vertices $(1/2, 3/5)$ and $(3/5, 1/2)$ rather than on the diagonal $(4/7, 4/7)$. This collapses Pouly's piecewise decay and three-range generalized von Mangoldt bounds into single uniform formulas that strictly improve every metric of~\cite{Pouly2026}.
+
+\begin{corollary}[Quantitative Consequences of Theorem~\ref{thm:A1}]\label{cor:A1}
+The following unconditional improvements over~\cite{Pouly2026} hold for every extracted limit $D$ and $F = \mathcal{L}(xyD)$, with uniform constants and distribution-order exponent $C > 0$:
+\begin{enumerate}
+  \item \textbf{Strict interior inclusion:} For every $(x, y) \in \mathcal{P}_{\mathrm{new}}$ with $a = \min(x,y)$ and $b = \max(x,y)$,
+  \[
+    7a + 6b = \frac{6}{5}(2a + 5b) + \frac{23}{5}a \ge \frac{24}{5} + \frac{23}{10} = \frac{71}{10} > 7,
+  \]
+  so $\mathcal{P}_{\mathrm{new}}$ is strictly contained in the relative interior of $\mathcal{P}_{\mathrm{Pouly}}$ inside $[\tfrac{1}{2}, 1]^2$. The diagonal vertex moves from $(7/13, 7/13)$ to $(4/7, 4/7)$ (a gain of $+3/91$), and the edge vertex moves from $(1/2, 7/12)$ to $(1/2, 3/5)$ (a gain of $+1/60$).
+  \item \textbf{Directional and diagonal Laplace decay:} For all real $t, u \ge 0$,
+  \[
+    d_{\mathrm{new}}(t, u) := \min_{(x,y) \in \mathcal{P}_{\mathrm{new}}} (tx + uy)
+    = \frac{1}{2}\max(t, u) + \frac{3}{5}\min(t, u),
+  \]
+  and $|F(t, u)| \ll (1 + t + u)^C e^{-d_{\mathrm{new}}(t, u)}$. In particular, on the diagonal $t = u = m \ge 0$,
+  \[
+    |F(m, m)| \ll (1 + m)^C e^{-(11/10)m}
+    \qquad \bigl(\text{improving } e^{-(14/13)m}\text{ by } +\tfrac{3}{130}\bigr),
+  \]
+  and the transverse diagonal average $A_m$ in~\cite[Corollary~5.4]{Pouly2026} obeys the same bound $A_m \ll (1 + m)^C e^{-(11/10)m}$.
+  \item \textbf{Generalized von Mangoldt correlations:} For all fixed integers $j, k \ge 1$ with $J = \max(j, k)$ and $K = \min(j, k)$,
+  \[
+    \limsup_{X \to \infty} \left| \frac{\E_X\bigl[\Lambda_j(n)\,\Lambda_k(n+2)\bigr]}{\mathfrak{S}\, j k\, L^{j+k-2}} - 1 \right|
+    \;\ll\; (1 + J + K)^C \left(\frac{1}{2}\right)^J \left(\frac{2}{5}\right)^K.
+  \]
+  In particular, for equal orders $j = k$, the exponential base improves from $(6/13)^2 = 36/169 \approx 0.2130$ to $1/5 = 0.2000$, and for widely unequal orders $(1/2)^J (5/12)^K$ improves to $(1/2)^J (2/5)^K$.
+  \item \textbf{Reflection separation and opposite-sign criterion:} Under reflection $R(x, y) = (1 - x, 1 - y)$, we have $x + y \ge 11/10$ on $\mathcal{P}_{\mathrm{new}}$ and $x + y \le 9/10$ on $R(\mathcal{P}_{\mathrm{new}})$, enlarging the separation gap from $2/13 \approx 0.1538$ to $1/5 = 0.2000$. Consequently, Pouly's opposite-sign diagonal criterion~\cite[Corollary~5.5]{Pouly2026} improves from $e^{12m/13}$ to $e^{9m/10}$: if $\lim_{m \to \infty} e^{9m/10} \limsup_{X \to \infty} |O_X(m, m) - 1/2| = 0$, then $\kappa_X \to 0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[Conditional Generalized Elliott--Halberstam refinement]\label{rem:GEH}
+If one further assumes the generalized Elliott--Halberstam hypothesis at level $\Theta \in (1/2, 4/7]$ as in~\cite[Theorem~1.1]{Pouly2026}, then $\supp D \subset \mathcal{P}_{\mathrm{new}} \cap [\Theta, 1]^2$, the lower corner moves to $(\Theta, (4-2\Theta)/5)$, the diagonal decay rate becomes $(4+3\Theta)/5$, and the equal-order $\Lambda_j$ base becomes $(1-\Theta)(1+2\Theta)/5$. Once $\Theta$ reaches $4/7$, the entire oblique boundary is overtaken and these reach $e^{-(8/7)m}$ and $(9/49)^j$, respectively.
+\end{remark}
+
+Our second theorem isolates what can be achieved \emph{purely elementarily}, using only Heath-Brown's identity, Cauchy--Schwarz, and the classical Weil bound for incomplete Kloosterman sums—without any Kuznetsov trace formula, spectral large sieve, or Irving's fourth-moment bound. Even at this completely elementary level, the edge vertex $(1/2, 3/5)$ is already attained.
+
+\begin{theorem}[Unconditional Elementary Weil-Only Localization]\label{thm:A2}
+Using only Heath-Brown's identity, Cauchy--Schwarz, and the classical Weil bound for incomplete Kloosterman sums, every subsequential parity-defect distribution $D$ vanishes on the open region
+\[
+  \Bigl\{ (x, y) \in \bigl[\tfrac{1}{2}, 1\bigr]^2 : 5\max(x, y) + 2\min(x, y) < 4
+  \;\text{ and }\; 4\max(x, y) + 11\min(x, y) < 8 \Bigr\},
+\]
+whose closure in $\{1/2 \le x \le y\}$ is the convex quadrilateral with vertices $(1/2, 1/2)$, $(1/2, 3/5)$, $(24/47, 28/47)$, and $(8/15, 8/15)$.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=42]
+  \begin{scope}[xshift=-0.5cm, yshift=-0.5cm]
+    % Grid over [0.50, 0.64] x [0.50, 0.64]
+    \draw[gray!45, very thin] (0.50, 0.50) grid[step=0.02] (0.64, 0.64);
+    % Shaded P_new (Theorem 1)
+    \fill[blue!16] (0.50, 0.60) -- (4/7, 4/7) -- (0.60, 0.50) -- (0.64, 0.50) -- (0.64, 0.64) -- (0.50, 0.64) -- cycle;
+    % Newly excluded region between Pouly and Theorem 1
+    \fill[orange!18] (0.50, 7/12) -- (7/13, 7/13) -- (7/12, 0.50) -- (0.60, 0.50) -- (4/7, 4/7) -- (0.50, 0.60) -- cycle;
+    % Diagonal y = x
+    \draw[dashed, gray!80, thin] (0.50, 0.50) -- (0.64, 0.64);
+    % Pouly boundary: 7 min + 6 max = 7
+    \draw[red!75!black, thick, dashed] (0.50, 7/12) -- (7/13, 7/13) -- (7/12, 0.50);
+    % Theorem 2 boundary (elementary Weil)
+    \draw[green!50!black, thick, dotted] (0.50, 0.60) -- (24/47, 28/47) -- (8/15, 8/15) -- (28/47, 24/47) -- (0.60, 0.50);
+    % Theorem 1 boundary: 2 min + 5 max = 4
+    \draw[blue!75!black, very thick] (0.50, 0.60) -- (4/7, 4/7) -- (0.60, 0.50);
+    % Axes
+    \draw[thick, ->] (0.50, 0.50) -- (0.648, 0.50) node[right] {$x$};
+    \draw[thick, ->] (0.50, 0.50) -- (0.50, 0.648) node[above] {$y$};
+    % Ticks
+    \foreach \v/\lbl in {0.50/{$\frac{1}{2}$}, 0.55/{$0.55$}, 0.60/{$\frac{3}{5}$}} {
+      \draw (\v, 0.50) -- (\v, 0.497) node[below, font=\scriptsize] {\lbl};
+      \draw (0.50, \v) -- (0.497, \v) node[left, font=\scriptsize] {\lbl};
+    }
+    % Vertices and non-overlapping labels
+    \fill[red!75!black] (7/13, 7/13) circle (0.0018);
+    \node[red!75!black, font=\scriptsize, anchor=west] at (7/13+0.004, 7/13+0.002) {$(\frac{7}{13},\frac{7}{13})$};
+    \fill[red!75!black] (0.50, 7/12) circle (0.0018);
+    \node[red!75!black, font=\scriptsize, anchor=east] at (0.497, 7/12) {$\frac{7}{12}$};
+    \fill[green!50!black] (8/15, 8/15) circle (0.0016);
+    \node[green!45!black, font=\scriptsize, anchor=north east] at (8/15-0.002, 8/15-0.002) {$(\frac{8}{15},\frac{8}{15})$};
+    \fill[green!50!black] (24/47, 28/47) circle (0.0016);
+    \node[green!45!black, font=\scriptsize, anchor=south west] at (24/47+0.001, 28/47+0.002) {$(\frac{24}{47},\frac{28}{47})$};
+    \fill[blue!75!black] (4/7, 4/7) circle (0.0020);
+    \node[blue!75!black, font=\scriptsize, anchor=south west] at (4/7+0.002, 4/7+0.001) {$(\frac{4}{7},\frac{4}{7})$};
+    \fill[blue!75!black] (0.50, 0.60) circle (0.0020);
+    \fill[blue!75!black] (0.60, 0.50) circle (0.0020);
+    % Region labels
+    \node[blue!65!black, font=\small] at (0.612, 0.618) {$\mathcal{P}_{\mathrm{new}}$};
+    \node[orange!70!black, font=\scriptsize, align=center] at (0.541, 0.568) {Newly\\excluded};
+  \end{scope}
+\end{tikzpicture}
+\caption{Lower corner of $[\frac{1}{2}, 1]^2$. Dashed red: Pouly's boundary $7\min+6\max=7$ from $(\frac{1}{2},\frac{7}{12})$ to $(\frac{7}{13},\frac{7}{13})$. Dotted green: Theorem~\ref{thm:A2} (elementary Weil only), reaching $(\frac{1}{2},\frac{3}{5})$, $(\frac{24}{47},\frac{28}{47})$, and $(\frac{8}{15},\frac{8}{15})$. Solid blue: Theorem~\ref{thm:A1} ($2\min+5\max=4$), strictly shrinking the support to $\mathcal{P}_{\mathrm{new}}$ (shaded blue).}
+\label{fig:localization}
+\end{figure}
+
+\subsection{Bounded gaps between many primes}
+
+Let $p_n$ denote the $n$-th prime and set $H_m := \liminf_{n \to \infty} (p_{n+m} - p_n)$ for $m \ge 1$. Following Maynard's multidimensional sieve~\cite{Maynard2015} ($H_m \ll m^3 e^{4m}$) and Polymath8b~\cite{Polymath8b2014} ($H_m \ll m \exp((4 - \frac{28}{157})m)$), Baker and Irving~\cite{BakerIrving2017} coupled the multidimensional sieve with Harman's prime minorants to obtain $H_m \ll \exp(3.815\,m)$, and Stadlmann~\cite{Stadlmann2025} improved the exponent of distribution to smooth moduli to $21/40 = 0.525$, obtaining the established unconditional bound $H_m \ll \exp(3.8075\,m)$ (see also Giraudin~\cite{Giraudin2026}, who reported $H_m \ll \exp(3.80428\,m)$ on Hexagon in November 2026). For $m = 1$, Stadlmann~\cite{Stadlmann2026} lowered $H_1$ from $246$ to $240$ in August 2026, and independent work~\cite{OpenAI2026} lowered the established unconditional bound to $H_1 \le 186$.
+
+In September--October 2026, an expository bundle of three companion preprints authored by GPT-6 Astra (OpenAI), prompted by R.~Sharifi~\cite{AstraSharifi2026P1,AstraSharifi2026P3,AstraSharifi2026P4} (hosted at UCLA), introduced an incidence-operator Type~II estimate ($5\gamma > 3/2 + 40\omega + 16\delta$) and a finite-exceptional four-cycle Type~III estimate ($\sigma > 1/30 + (56/15)\omega + (4/15)\delta$), lifting the smooth-moduli Harman minorant distribution level to $\theta < 93/176 = 0.528409\ldots$ and deriving $H_1 \le 182$~\cite{AstraSharifi2026P1} and $H_m \ll \exp(3.7877\,m)$~\cite{AstraSharifi2026P3}. Because the sheaf-theoretic proof of the finite-exceptional Type~III estimate~\cite[Proposition~3.1]{AstraSharifi2026P4} has not yet been peer-refereed, Allahyar and Yianni~\cite{AllahyarYianni2026} treat it explicitly as \textbf{Hypothesis~A4} (and obtain $H_1 \le 180$ conditionally on Hypothesis~A4). In the interest of complete scholarly transparency, we follow~\cite{AllahyarYianni2026} and state Theorem~\ref{thm:B1} below explicitly as \emph{conditional on Hypothesis~A4}, while introducing zero additional hypotheses beyond~\cite{AstraSharifi2026P1,AstraSharifi2026P3,AstraSharifi2026P4}.
+
+In~\cite[Sections~11--12]{AstraSharifi2026P3}, the conditional bound $3.7877$ was computed using the un-added-back minorant $1_{\PP} - E_1 - E_2$ together with an elementary upper bound $\kappa(a) \le 139/200000 = 0.000695$ on its mass loss. However, in the companion application~\cite[Section~4]{AstraSharifi2026P1}, it is proved that adding back the eligible Type~II pairs $A_1 + A_2$ from $E_1 + E_2$ yields the \emph{sharp five-prime minorant} $\varrho_x = 1_{\PP} - 24\cdot 1_{\mathcal{S}_5(a; x)}$ under the \emph{exact same} smooth-moduli Type~I/II/III distribution inputs, reducing the mass deficit by a factor of $7.5$ to $\kappa_{\mathrm{true}}(0.41361) \approx 9.3307 \times 10^{-5}$. Coupling this sharp minorant directly to the Baker--Irving/Stadlmann transfer~\cite[Equation~(12.4)]{AstraSharifi2026P3} and certifying a tightened strict rational point inside $\theta < 93/176$ yields our third theorem.
+
+\begin{theorem}[Conditional Improvement for Bounded Gaps Between $m$ Primes]\label{thm:B1}
+Assume Hypothesis~A4 (the finite-exceptional Type~III estimate~\cite[Theorem~1.1 and Proposition~3.1]{AstraSharifi2026P4}, as formulated in~\cite{AllahyarYianni2026}), together with the incidence Type~II estimate~\cite[Theorem~2.1]{AstraSharifi2026P3} and sharp five-prime addback minorant~\cite[Section~4]{AstraSharifi2026P1}, with no additional hypotheses:
+\begin{enumerate}
+  \item At the published rational parameter point $(\theta, a, c, I) = (\tfrac{1321}{2500}, \tfrac{41361}{100000}, \tfrac{10341}{25000}, \tfrac{34941}{100000})$ of~\cite[Equation~(12.2)]{AstraSharifi2026P3},
+  \[
+    H_m \;\ll\; \exp(3.78537\,m) \qquad \bigl(\text{certified constant } C \le 3.7853656513\bigr).
+  \]
+  \item At the tightened strict rational parameter point $(\theta, a, c, I) = (\tfrac{66051}{125000}, \tfrac{82727}{200000}, \tfrac{413637}{1000000}, \tfrac{34943}{100000})$ inside $\theta < 93/176$,
+  \[
+    H_m \;\ll\; \exp(3.78532\,m) \qquad \bigl(\text{certified constant } C \le 3.7853109474\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the quantitative improvements established by Theorems~\ref{thm:A1}--\ref{thm:B1}, clearly separating the unconditional results (Theorems~\ref{thm:A1} and~\ref{thm:A2}) from the Hypothesis~A4--conditional improvement (Theorem~\ref{thm:B1}).
+
+\begin{table}[t]
+\centering
+\caption{Summary of improvements over late-2026 benchmarks, separating unconditional results (Theorems~\ref{thm:A1}--\ref{thm:A2}) from the Hypothesis~A4--conditional result (Theorem~\ref{thm:B1}).}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & Prior Benchmark & This Paper & Status / Method \\
+\midrule
+Parity-defect support & $7\min + 6\max \ge 7$~\cite{Pouly2026} & $2\min + 5\max \ge 4$ & Uncond., Thm.~\ref{thm:A1} (DI + KS $\frac{7}{32}$) \\
+Diagonal vertex $(x=y)$ & $(7/13, 7/13) \approx 0.5385$ & $(4/7, 4/7) \approx 0.5714$ & Uncond., Thm.~\ref{thm:A1} ($+3/91$) \\
+Edge vertex $(x=1/2)$ & $(1/2, 7/12) \approx 0.5833$ & $(1/2, 3/5) = 0.6000$ & Uncond., Thms.~\ref{thm:A1}, \ref{thm:A2} ($+1/60$) \\
+Diagonal decay $F(m,m)$ & $e^{-(14/13)m} \approx e^{-1.0769m}$ & $e^{-(11/10)m} = e^{-1.1000m}$ & Uncond., Cor.~\ref{cor:A1}(2) ($+3/130$) \\
+Equal-order $\Lambda_j$ base & $36/169 \approx 0.2130$ & $1/5 = 0.2000$ & Uncond., Cor.~\ref{cor:A1}(3) \\
+Reflection gap & $2/13 \approx 0.1538$ & $1/5 = 0.2000$ & Uncond., Cor.~\ref{cor:A1}(4) \\
+$H_m$ (cond.\ Hyp.~A4) & $\exp(3.7877\,m)$~\cite{AstraSharifi2026P3} & $\exp(3.78532\,m)$ & Cond.\ Hyp.~A4, Thm.~\ref{thm:B1} \\
+ & \scriptsize(Uncond.\ std.: $3.8075$~\cite{Stadlmann2025}) & & \scriptsize(5-prime addback; zero new hyps.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:A1} and Corollary~\ref{cor:A1}}
+
+\subsection{Reduction to the shifted-divisor reciprocal sum}
+
+By symmetry between $n$ and $n+2$ (replacing $n \mapsto n - 2$ and reversing the shift, as in~\cite[Section~3.2]{Pouly2026}), it suffices to exclude an arbitrary point $(u, v) \in [\tfrac{1}{2}, 1]^2$ satisfying
+\begin{equation}\label{eq:T1-domain}
+  \frac{1}{2} \le u \le v, \qquad 2u + 5v < 4.
+\end{equation}
+Set
+\begin{align*}
+  h &:= \max(0, u + v - 1) = u + v - 1 \ge 0, \\
+  \delta_0 &:= \frac{4 - 2u - 5v}{20} > 0, \qquad
+  y_0 := h + \delta_0 = \frac{18u + 15v - 16}{20}.
+\end{align*}
+Test the two-site divisor sum by smooth compactly supported functions $\phi(\log d / L)\psi(\log e / L)$ localized in an arbitrarily small rectangle around $(u, v)$, and replace the dyadic indicator $1_{X < n \le 2X}$ by a smooth cutoff $w(n/X)$ with $w^{(i)} \ll_i L^{50i}$ at error $o(X/L^2)$~\cite[Section~3.2, p.~9]{Pouly2026}. Write $g_0 := (d, e) \in \{1, 2\}$, $d = g_0 d_1$, $e = g_0 d_2$ with $(d_1, d_2) = 1$, and $d_1 \sim Z := X^u$, $d_2 \sim Q := X^v$ (when $g_0 = 2$, both $d_1$ and $d_2$ are odd). Keeping the shorter variable $d_1 \sim X^u$ as the inverted factor and the longer variable $d_2 \sim X^v$ as the modulus (as in~\cite[Section~3.2, p.~9]{Pouly2026}), we depart from~\cite{Pouly2026} in the next subsection by applying Heath-Brown's identity to the \emph{longer} modulus divisor $\mu(d_2)$ rather than to $\mu(d_1)$. Writing $n = g_0 d_1 \ell$, the congruence $g_0 d_2 \mid (g_0 d_1 \ell + 2)$ becomes $\ell \equiv -(2/g_0)\overline{d_1} \pmod{d_2}$. Poisson summation in $\ell$ produces
+\[
+  \frac{X}{g_0 d_1 d_2} \sum_{k \in \Z} \widehat{w}\!\left(\frac{k X}{g_0 d_1 d_2}\right)
+  e\!\left(-\frac{(2/g_0)\,k\,\overline{d_1}}{d_2}\right).
+\]
+By~\cite[Section~3.2, p.~10]{Pouly2026}, the zero frequency $k = 0$ contributes $O_A(X L^{-A})$ for every $A > 0$ via the prime number theorem for $\mu$. By repeated integration by parts, the nonzero frequencies truncate at $1 \le |k| \le K_{\max} := X^\varepsilon \max(1, ZQ/X) = X^{h + \varepsilon}$ with error $O(X^{-10})$. Partitioning $|k|$ into $O(\log X)$ dyadic blocks $k \sim K \le X^{h+\varepsilon}$ and separating the smooth factor $\widehat{w}(kX/(g_0 d_1 d_2))$ by Fourier inversion in $\log(|k|/K) - \log(d_1/Z) - \log(d_2/Q)$ (which incurs an $L^{O(1)}$ integral norm, as in~\cite[p.~10]{Pouly2026}), it suffices to show a power saving $O_\varepsilon(X^{-c_0(4-2u-5v) + O(\varepsilon)})$ for the normalized sum
+\begin{equation}\label{eq:Wnorm}
+  \mathcal{W}(Z, Q, K)
+  := \frac{1}{ZQ} \sum_{k \sim K} \beta_k
+     \sum_{\substack{d_1 \sim Z,\, d_2 \sim Q \\ (d_1, d_2) = 1}}
+     \alpha_{d_1}\,\mu(d_2)\,e\!\left(\frac{\theta k \overline{d_1}}{d_2}\right),
+\end{equation}
+where $|\theta| \in \{1, 2\}$, $|\beta_k| \le 1$, $|\alpha_{d_1}| \le 1$ (absorbing the oddness condition $2 \nmid d_1$ and logarithmic twists when $g_0 = 2$), and $d_2$ is restricted to odd integers if $g_0 = 2$.
+
+\subsection{Heath-Brown decomposition of the longer divisor \texorpdfstring{$\mu(d_2)$}{mu(d2)}}
+
+We apply Heath-Brown's identity~\cite[Lemma~1]{HeathBrown1982} to $\mu(d_2)$ for $d_2 \sim Q = X^v$. Let $\mathcal{T} := \{(u,v) : \tfrac{1}{2} \le u \le v,\, 2u + 5v \le 4\}$ be the closed triangle with vertices $(\tfrac{1}{2}, \tfrac{1}{2})$, $(\tfrac{1}{2}, \tfrac{3}{5})$, and $(\tfrac{4}{7}, \tfrac{4}{7})$. On $\mathcal{T}$, the affine function $y_0 = (18u + 15v - 16)/20$ takes vertex values $1/40$, $1/10$, and $1/7$, so $y_0 \ge 1/40$ everywhere on $\mathcal{T}$, while $v \le 3/5 < 5/8 = 25/40$. Choosing $k = 25$ and $U := X^{y_0}$, we have $2Q < U^{25}$ for all large $X$, and Heath-Brown's identity gives the exact convolution representation
+\[
+  \mu(d_2) = \sum_{j=1}^{25} (-1)^{j-1} \binom{25}{j}
+  \bigl(\underbrace{1 * \cdots * 1}_{j-1} * \underbrace{A * \cdots * A}_{j}\bigr)(d_2),
+  \qquad A := \mu \cdot 1_{[1, U]}.
+\]
+Crucially, this representation imposes \emph{no coprimality constraint} among the factors of $d_2$. After dyadic subdivision into $O((\log X)^{49})$ boxes $m_i \sim X^{\alpha_i}$ ($0 \le \alpha_i \le y_0$) and smooth variables $n_i \sim X^{\beta_i}$ ($\beta_i \ge 0$) with $\sum \alpha_i + \sum \beta_i = v + O(1/L)$, and separating the sharp dyadic constraint $d_2 \sim Q$ by truncated Perron inversion at height $X^{10}$ (costing $O(L)$, as in~\cite[p.~10]{Pouly2026}), every box falls into one of two regimes:
+
+\begin{lemma}[Greedy Covering]\label{lem:HB-cover}
+On $\mathcal{T}$, we have $v - 3 y_0 = (48 - 54u - 25v)/20 \ge 1/7 > 0$. Consequently, every Heath-Brown box of $d_2 \sim X^v$ either:
+\begin{enumerate}
+  \item[\emph{(I)}] contains a smooth factor $s \sim X^\beta$ with $\beta \ge v - y_0 = 1 - u - \delta_0$; or
+  \item[\emph{(II)}] can be grouped into a bilinear factorization $d_2 = q_1 q_2$ with $q_1 \sim Q_1 = X^{v-\tau}$, $q_2 \sim Q_2 = X^\tau$, divisor-bounded weights $|\lambda_{q_1}|, |\nu_{q_2}| \ll_\varepsilon X^\varepsilon$, and $\tau \in [y_0, v/2]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The affine function $(48 - 54u - 25v)/20$ evaluates at the three vertices $(\frac{1}{2},\frac{1}{2})$, $(\frac{1}{2},\frac{3}{5})$, $(\frac{4}{7},\frac{4}{7})$ to $17/40$, $3/10$, and $1/7$, all strictly positive. If no smooth factor has exponent $\ge v - y_0$, then either some smooth factor has exponent $\tau_0 \in [y_0, v - y_0]$, or every factor has exponent $< y_0$. In the latter case, multiplying factors greedily until the product first reaches $X^{y_0}$ produces a factor of exponent $\tau_0 \in [y_0, 2y_0] \subset [y_0, v - y_0]$ since $3y_0 < v$. Setting $q_2$ to be this factor if $\tau_0 \le v/2$, or its complement $d_2/q_2$ if $v/2 < \tau_0 \le v - y_0$, places $\tau = \min(\tau_0, v - \tau_0)$ in $[y_0, v/2]$ by the symmetry of~\eqref{eq:Wnorm} in $q_1$ and $q_2$.
+\end{proof}
+
+\subsection{Type~I estimate via reciprocity and Weil}
+
+In Case~(I), write $d_2 = r s$ with $s \sim S = X^\beta$ ($\beta \ge 1 - u - \delta_0$) smooth and $r \sim Q/S$ weighted by a divisor-bounded sequence $\gamma_r$. By modulus reciprocity on $(d_1, rs) = 1$,
+\[
+  e\!\left(\frac{\theta k \overline{d_1}}{rs}\right)
+  = e\!\left(-\frac{\theta k \overline{rs}}{d_1}\right)
+    e\!\left(\frac{\theta k}{d_1 r s}\right).
+\]
+Since $|\theta k|/(d_1 r s) \ll K/(ZQ) \ll X^{h - u - v + \varepsilon} = X^{-1+\varepsilon} \ll 1$, the archimedean factor $e(\theta k / (d_1 r s))$ has $O(1)$ total variation in $s$ and is removed by partial summation. (When $g_0 = 2$, oddness $2 \nmid s$ is imposed by subtracting $s = 2s'$ via $\overline{2} \pmod{d_1}$, since $d_1$ is odd.) By Weil's bound for incomplete reciprocal sums modulo $d_1 \sim Z$~\cite[Lemma~2.1]{Irving2014},
+\[
+  \left| \sum_{\substack{s \sim S \\ (s, d_1) = 1}} e\!\left(-\frac{(\theta k \overline{r})\,\overline{s}}{d_1}\right) \right|
+  \ll_\varepsilon X^\varepsilon \left( (\theta k, d_1)\left(1 + \frac{S}{Z}\right) + Z^{1/2} \right).
+\]
+Summing over $k \sim K$, $r \sim Q/S$, and $d_1 \sim Z$ (using $\sum_{d_1 \sim Z} (\theta k, d_1) \ll_\varepsilon X^\varepsilon Z$) and dividing by $ZQ$ yields
+\[
+  \mathcal{W}_{\mathrm{I}}
+  \ll_\varepsilon X^{O(\varepsilon)} \left( \frac{K}{S} + \frac{K}{Z} + \frac{K Z^{1/2}}{S} \right).
+\]
+The second term has exponent $h - u = v - 1 \le -2/5$. The third dominates the first and has exponent
+\[
+  h + \frac{u}{2} - \beta
+  \le \frac{3}{2}u + v - 1 - (1 - u - \delta_0)
+  = -\frac{1}{2}(4 - 5u - 2v) + \delta_0.
+\]
+Since $u \le v$, we have $4 - 5u - 2v = (4 - 2u - 5v) + 3(v - u) \ge 4 - 2u - 5v$, so
+\begin{equation}\label{eq:T1-TypeI}
+  h + \frac{u}{2} - \beta \;\le\; \left(-\frac{1}{2} + \frac{1}{20}\right)(4 - 2u - 5v)
+  = -\frac{9}{20}(4 - 2u - 5v) < 0.
+\end{equation}
+
+\subsection{Bilinear estimate: Cauchy--Schwarz, reciprocity, and Deshouillers--Iwaniec}
+
+In Case~(II), we bound
+\[
+  \mathcal{W}_{\mathrm{II}}
+  = \frac{1}{Z Q_1 Q_2} \sum_{\substack{d_1 \sim Z,\, q_1 \sim Q_1 \\ (d_1, q_1) = 1}}
+    \alpha_{d_1} \lambda_{q_1}
+    \sum_{\substack{k \sim K,\, q_2 \sim Q_2 \\ (q_2, d_1) = 1}}
+    \beta_k \nu_{q_2}\, e\!\left(\frac{\theta k \overline{d_1}}{q_1 q_2}\right),
+\]
+where $C := Z = X^u$, $D := Q_1 = X^{v-\tau}$, $Q_2 = X^\tau$, and $\tau \in [y_0, v/2]$. Applying Cauchy--Schwarz with $(d_1, q_1)$ outside and $(k, q_2)$ inside, dropping $|\alpha_{d_1}| \le 1$, $|\lambda_{q_1}| \ll_\varepsilon X^\varepsilon$, and any oddness condition $2 \nmid d_1 q_1$ by nonnegativity, and majorizing the dyadic ranges of $d_1, q_1$ by smooth nonnegative bump functions $\Phi_C(d_1/C)\Phi_D(q_1/D)$ supported on $[1/2, 4]$ yields
+\begin{equation}\label{eq:CS-main}
+  |\mathcal{W}_{\mathrm{II}}|
+  \ll_\varepsilon X^{O(\varepsilon)}\, C^{-1/2} D^{-1/2} Q_2^{-1}
+  \left( \mathcal{D} + |\mathcal{O}| \right)^{1/2},
+\end{equation}
+where $\mathcal{D}$ is the diagonal $k_1 q_2' = k_2 q_2$ and $\mathcal{O}$ is the off-diagonal $k_1 q_2' \ne k_2 q_2$ in the expanded square.
+
+\paragraph{Diagonal.}
+For fixed $k_1 \sim K$ and $q_2' \sim Q_2$, the divisor bound gives $O_\varepsilon(X^\varepsilon)$ solutions $(k_2, q_2)$ to $k_1 q_2' = k_2 q_2$. Summing over $d_1 \sim C$, $q_1 \sim D$ gives $\mathcal{D} \ll_\varepsilon X^\varepsilon C D K Q_2$, whose contribution to~\eqref{eq:CS-main} has exponent
+\begin{equation}\label{eq:T1-diag}
+  \frac{h - \tau}{2} \;\le\; -\frac{\delta_0}{2} = -\frac{1}{40}(4 - 2u - 5v) < 0.
+\end{equation}
+
+\paragraph{Off-diagonal gcd stratification and $L^2$ norm.}
+In $\mathcal{O}$, put $g := (q_2, q_2')$, write $q_2 = g a$ and $q_2' = g b$ with $(a, b) = 1$, and set
+\[
+  r := g a b = \lcm(q_2, q_2'), \qquad n := \theta(k_1 b - k_2 a) \ne 0.
+\]
+Since $(d_1, q_1) = (d_1, q_2) = (d_1, q_2') = 1$ holds if and only if $(d_1, q_1 r) = 1$, and a single inverse $\overline{d_1} \pmod{q_1 r}$ simultaneously inverts $d_1$ modulo $q_1 q_2$ and $q_1 q_2'$, the phase difference simplifies exactly to
+\[
+  e\!\left(\frac{\theta k_1 \overline{d_1}}{q_1 q_2} - \frac{\theta k_2 \overline{d_1}}{q_1 q_2'}\right)
+  = e\!\left(\frac{n\,\overline{d_1}}{q_1 r}\right)
+  = e\!\left(-\frac{n\,\overline{q_1 r}}{d_1}\right) e\!\left(\frac{n}{d_1 q_1 r}\right),
+\]
+where the second equality is modulus reciprocity on $(d_1, q_1 r) = 1$.
+
+Partition $g \sim G = X^{\gamma_g}$ ($\gamma_g \in [0, \tau]$) and $|n| \sim N$ into $O((\log X)^2)$ dyadic blocks, splitting by the sign of $n = \pm |n|$, and let $\Phi_N$ be a smooth bump equal to $1$ on $[1, 2]$ and supported in $[1/2, 4]$. Then
+\[
+  r \sim R := \frac{Q_2^2}{G} = X^{S_g}, \qquad
+  1 \le N \ll \frac{K Q_2}{G} = X^{N_g},
+\]
+where $S_g := 2\tau - \gamma_g$ and $N_g := h + \tau - \gamma_g$. The archimedean phase satisfies
+\[
+  \frac{|n|}{d_1 q_1 r} \ll \frac{N}{C D r}
+  \asymp \frac{N}{C D R}
+  \ll \frac{X^{h + \tau - \gamma_g + \varepsilon}}{X^{u + (v - \tau) + (2\tau - \gamma_g)}}
+  = X^{h - u - v + \varepsilon} = X^{-1 + \varepsilon} \ll 1,
+\]
+so for each $r \sim R$ the weight
+\[
+  \Phi_r(x, y, z) := \Phi_N(x)\Phi_D(y)\Phi_C(z)\,e\!\left(\pm \frac{N x}{C D r\, y z}\right)
+\]
+matches $e(\frac{n}{d_1 q_1 r})$ identically at $(x, y, z) = (|n|/N, q_1/D, d_1/C)$ and is smooth with $O_{j,k,\ell}(1)$ derivatives uniformly in $r \sim R$. Define the grouped off-diagonal coefficients
+\[
+  a_{n, r} := \sum_{\substack{g a b = r,\; g \sim G \\ (a, b) = 1,\; a, b \sim Q_2/G}}
+  \sum_{\substack{k_1, k_2 \sim K \\ \theta(k_1 b - k_2 a) = \pm n}}
+  \beta_{k_1}\overline{\beta_{k_2}}\,\nu_{g a}\overline{\nu_{g b}}.
+\]
+To bound $\sum_{r \sim R} \sum_{n \sim N} |a_{n, r}|^2$, apply Cauchy--Schwarz over the $\le \tau_3(r) \ll_\varepsilon X^\varepsilon$ factorizations $r = g a b$:
+\[
+  \sum_{r \sim R} \sum_{n \sim N} |a_{n, r}|^2
+  \ll_\varepsilon X^{O(\varepsilon)} \sum_{g \sim G} \sum_{\substack{a, b \sim Q_2/G \\ (a, b) = 1}}
+  \#\bigl\{(k_1, k_2, k_1', k_2') \in [K, 2K]^4 : (k_1 - k_1')b = (k_2 - k_2')a\bigr\}.
+\]
+Because $(a, b) = 1$, every solution satisfies $k_1 - k_1' = t a$ and $k_2 - k_2' = t b$ for some $t \in \Z$ with $|t| \le K/a \ll K G / Q_2$. Thus each choice of $(g, a, b, k_1, k_2)$ yields $1 + O(K G / Q_2)$ matching pairs $(k_1', k_2')$, giving
+\begin{equation}\label{eq:wA2}
+  \|a_{\cdot, \cdot}\|_2^2
+  \ll_\varepsilon X^{O(\varepsilon)}\, \frac{Q_2^2}{G}\, K^2 \left(1 + \frac{K G}{Q_2}\right)
+  = X^{w_{A^2} + O(\varepsilon)},
+  \qquad
+  w_{A^2} := S_g + 2h + \max(0, h - \tau + \gamma_g).
+\end{equation}
+
+\paragraph{Application of Deshouillers--Iwaniec via Pascadi.}
+We invoke Pascadi~\cite[Propositions~3.3 and~3.7]{Pascadi2025}—which package solely the classical spectral large sieve for general sequences of Deshouillers--Iwaniec~\cite[Theorems~2 and~5]{DeshouillersIwaniec1982} together with the Kim--Sarnak bound $\theta_{\max} \le 7/32$~\cite[Appendix~2]{KimSarnak2003}—with parameters
+\begin{align*}
+  R &= X^{S_g}, & S &= 1, & C &= Z = X^u, & D &= Q_1 = X^{v-\tau}, \\
+  N &\le X^{N_g}, & w_{r, 1} &= 1, & Y &= 1.
+\end{align*}
+Note that the coprimality condition $(rd, sc) = (r q_1, d_1) = 1$ in~\cite[Equation~(3.6)]{Pascadi2025} matches our condition $(d_1, q_1 r) = 1$ identically. Hence each dyadic block $(G, N)$ of $\mathcal{O}$ obeys
+\[
+  \mathcal{O}_{G, N} \ll_\varepsilon X^{O(\varepsilon)}\, \|a_{\cdot,\cdot}\|_2\, I^{1/2},
+  \qquad
+  I := D^2 N R + \left(1 + \frac{C^2}{R^2}\right)^{\theta_{\max}} C(C + DR)(R + N).
+\]
+Since $I$ is strictly increasing in $N$ and~\eqref{eq:wA2} bounds $\|a_{\cdot,\cdot}\|_2^2$ uniformly across all $1 \le N \ll X^{N_g}$, we may substitute $N = X^{N_g}$ to cover all dyadic blocks simultaneously. Inserting $\mathcal{O}_{G, N}$ into~\eqref{eq:CS-main}, the normalized off-diagonal exponent is bounded by
+\begin{equation}\label{eq:T1-obj}
+  E_{\mathrm{off}}(u, v, \tau, \gamma_g)
+  := \underbrace{-\frac{u}{2} - \frac{v}{2} - \frac{\tau}{2} + \frac{1}{4} w_{A^2}}_{\text{prefactor}}
+     + \frac{1}{4}\max(t_1, t_2),
+\end{equation}
+where $q_1 = v - \tau$, $S_g = 2\tau - \gamma_g$, $N_g = h + \tau - \gamma_g$, and
+\begin{align*}
+  t_1 &:= 2 q_1 + N_g + S_g = u + 3v - 1 + \tau - 2\gamma_g, \\
+  t_2 &:= \theta_{\max}\max(0, 2u - 2 S_g) + u + \max(u, q_1 + S_g) + \max(S_g, N_g).
+\end{align*}
+
+\subsection{Why Kim--Sarnak incurs zero spectral penalty}
+
+Before certifying all $18$ branches over $\Q$, we observe the simple mechanism behind the boundary $2u + 5v = 4$ and the absence of any Kim--Sarnak penalty. At $\gamma_g = 0$ and $\tau \in [y_0, v/2]$, we have $S_0 = 2\tau > h + \tau = N_0$, $q_1 + S_0 = v + \tau > u$, and $w_{A^2} = 2\tau + 2h$, so the prefactor is $-\frac{1}{2}u - \frac{1}{2}v - \frac{1}{2}\tau + \frac{1}{2}\tau + \frac{1}{2}h = -\frac{1}{2}$. Therefore:
+\begin{itemize}
+  \item For $\tau \in [u/2, v/2]$, $2u - 4\tau \le 0$, so the Kim--Sarnak term vanishes identically and $t_2 = u + (v + \tau) + 2\tau = u + v + 3\tau$. Its maximum at $\tau = v/2$ yields $E_{\mathrm{off}} = -\frac{1}{2} + \frac{1}{4}(u + \frac{5}{2}v) = -\frac{1}{8}(4 - 2u - 5v)$.
+  \item For $\tau \in [y_0, u/2]$, the Kim--Sarnak term contributes $\theta_{\max}(2u - 4\tau)$, so $t_2 = (1 + 2\theta_{\max})u + v + (3 - 4\theta_{\max})\tau$. Because $\theta_{\max} = 7/32 < 3/4$, the slope in $\tau$ is $3 - 4(7/32) = +17/8 > 0$, so $t_2$ remains strictly increasing in $\tau$ and is still maximized at $\tau = u/2$ (and hence at $\tau = v/2$), where the spectral penalty vanishes.
+\end{itemize}
+
+\subsection{Exact rational Farkas certification of all 18 branches}
+
+To certify $E_{\mathrm{off}}(u, v, \tau, \gamma_g) \le -\frac{1}{8}(4 - 2u - 5v)$ rigorously over the \emph{entire} continuous $4$-dimensional polytope without grid sampling or floating-point rounding, let $x = (u, v, \tau, \gamma_g)^T \in \R^4$. The base domain $A_0 x \le b_0$ consists of $7$ exact rational inequalities:
+\begin{align*}
+  -u &\le -\tfrac{1}{2}, & u - v &\le 0, & 2u + 5v &\le 4, &
+  18u + 15v - 20\tau &\le 16,\\
+  2\tau - v &\le 0, & -\gamma_g &\le 0, & \gamma_g - \tau &\le 0.
+\end{align*}
+Expanding every $\max$ in~\eqref{eq:T1-obj} partitions $t_1$ into $2$ linear branches (sign of $h - \tau + \gamma_g$) and $t_2$ into $2^4 = 16$ linear branches (signs of $h - \tau + \gamma_g$, $2u - 2S_g$, $u - (q_1 + S_g)$, and $N_g - S_g$), for $18$ branches in total. On each branch $A x \le b$ with linear objective $\ell^T x + \ell_0$:
+\begin{itemize}
+  \item If there exists $y \in \Q_{\ge 0}^m$ with $y^T A = 0$ and $y^T b < 0$, then by Farkas's lemma the branch polytope $\{x : Ax \le b\}$ is \emph{empty}.
+  \item If there exist $y \in \Q_{\ge 0}^m$ and $c \in \Q_{> 0}$ with $y^T A + c\,(2, 5, 0, 0) = \ell^T$ and $y^T b + 4c \le -\ell_0$, then for every $x$ with $Ax \le b$,
+  \[
+    \ell^T x + \ell_0
+    = y^T(Ax) + c(2u + 5v) + \ell_0
+    \le y^T b + \ell_0 + c(2u + 5v)
+    \le -c\,(4 - 2u - 5v).
+  \]
+\end{itemize}
+Table~\ref{tab:farkas18} records all $18$ exact rational certificates stored in the JSON file \nolinkurl{certificates/parity_defect_2u5v_farkas_exact.json}: $8$ branches are empty over $\Q$, and all $10$ feasible branches are certified with uniform slope $c \ge 1/8$. Combining~\eqref{eq:T1-TypeI}, \eqref{eq:T1-diag}, and the $18$ off-diagonal branches gives an overall power saving $\le -(1/40)(4 - 2u - 5v)$ throughout~\eqref{eq:T1-domain}. Moreover, as in~\cite[p.~11]{Pouly2026}, replacing $h$ by $\max(0, u + v - 1)$ and selecting the shorter/longer orientation separately on each dyadic box near the diagonal $u = v$ makes all exponents continuous across $u = 1/2$, $u = v$, and $u + v = 1$; hence every point of $\{1/2 \le u \le v,\, 2u + 5v < 4\}$ (including points on the edge $u = 1/2$ and diagonal $u = v$) admits an open $\R^2$-neighborhood with a strict power saving, completing the proof of Theorem~\ref{thm:A1}. \qed
+
+\begin{table}[t]
+\centering
+\caption{Exact rational Farkas certification of all $18$ piecewise-linear branches of Theorem~\ref{thm:A1} ($\theta_{\max} = 7/32$). Branch bits $(m, k, c, r)$ denote the signs of $h-\tau+\gamma_g$, $2u-2S_g$, $q_1+S_g-u$, and $N_g-S_g$.}
+\label{tab:farkas18}
+\scriptsize
+\begin{tabular}{@{}llll|llll@{}}
+\toprule
+Branch & Status & Slope $c$ & Dual support & Branch & Status & Slope $c$ & Dual support \\
+\midrule
+\texttt{Term1\_m0} & Certified & $3/8$ & $4$ rows & \texttt{T2\_m0\_k1\_c1\_r1} & Certified & $2$ & $5$ rows \\
+\texttt{Term1\_m1} & Certified & $21/40$ & $4$ rows & \texttt{T2\_m1\_k0\_c0\_r0} & Empty ($\Q$) & --- & $4$ rows \\
+\texttt{T2\_m0\_k0\_c0\_r0} & Empty ($\Q$) & --- & $5$ rows & \texttt{T2\_m1\_k0\_c0\_r1} & Empty ($\Q$) & --- & $5$ rows \\
+\texttt{T2\_m0\_k0\_c0\_r1} & Empty ($\Q$) & --- & $5$ rows & \texttt{T2\_m1\_k0\_c1\_r0} & Empty ($\Q$) & --- & $5$ rows \\
+\texttt{T2\_m0\_k0\_c1\_r0} & Certified & $1/8$ & $2$ rows & \texttt{T2\_m1\_k0\_c1\_r1} & Empty ($\Q$) & --- & $5$ rows \\
+\texttt{T2\_m0\_k0\_c1\_r1} & Empty ($\Q$) & --- & $5$ rows & \texttt{T2\_m1\_k1\_c0\_r0} & Certified & $507/1280$ & $4$ rows \\
+\texttt{T2\_m0\_k1\_c0\_r0} & Certified & $507/1280$ & $4$ rows & \texttt{T2\_m1\_k1\_c0\_r1} & Certified & $2$ & $5$ rows \\
+\texttt{T2\_m0\_k1\_c0\_r1} & Empty ($\Q$) & --- & $5$ rows & \texttt{T2\_m1\_k1\_c1\_r0} & Certified & $507/1280$ & $4$ rows \\
+\texttt{T2\_m0\_k1\_c1\_r0} & Certified & $1/8$ & $3$ rows & \texttt{T2\_m1\_k1\_c1\_r1} & Certified & $2$ & $5$ rows \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof of Corollary~\ref{cor:A1}}
+
+\begin{proof}[Proof of Corollary~\ref{cor:A1}]
+(1) For $(x,y) \in \mathcal{P}_{\mathrm{new}}$ with $a = \min(x,y) \ge 1/2$ and $b = \max(x,y)$, we have $2a + 5b \ge 4$, so $7a + 6b = \frac{6}{5}(2a + 5b) + \frac{23}{5}a \ge \frac{24}{5} + \frac{23}{10} = \frac{71}{10} > 7$. Setting $a = b$ gives $7a \ge 4$, i.e., $(4/7, 4/7)$; setting $a = 1/2$ gives $5b \ge 3$, i.e., $(1/2, 3/5)$.
+
+(2) Let $a = \min(t, u)$ and $b = \max(t, u)$ with $0 \le a \le b$. Minimizing $tx + uy$ over $\mathcal{P}_{\mathrm{new}}$ pairs $b$ with $\xi = \min(x,y)$ and $a$ with $\eta = \max(x,y)$ along the segment from $(\frac{1}{2}, \frac{3}{5})$ to $(\frac{4}{7}, \frac{4}{7})$. Comparing the two endpoints,
+\[
+  \frac{4}{7}(a + b) - \left(\frac{1}{2}b + \frac{3}{5}a\right) = \frac{5b - 2a}{70} \ge \frac{3a}{70} \ge 0,
+\]
+so $d_{\mathrm{new}}(t, u) = \frac{1}{2}b + \frac{3}{5}a$ identically for all $t, u \ge 0$. In particular, $d_{\mathrm{new}}(m, m) = (11/10)m$. Substituting $\mathcal{P}_{\mathrm{new}}$ into the proofs of~\cite[Theorem~1.1 and Corollary~5.4]{Pouly2026} yields the stated decay bounds.
+
+(3) Following~\cite[Proof of Corollary~3.5]{Pouly2026}, the residual relative error at fixed orders $j, k \ge 1$ is $\langle D, (1-x)^j(1-y)^k\rangle / (jk)$. Put $p = \max(1-x, 1-y)$ and $q = \min(1-x, 1-y)$, so $(x,y) \in \mathcal{P}_{\mathrm{new}}$ corresponds to $0 \le q \le p \le 1/2$ and $2p + 5q \le 3$. Along the upper boundary $q = (3 - 2p)/5$ ($3/7 \le p \le 1/2$), with $J = \max(j,k)$ and $K = \min(j,k)$,
+\[
+  \frac{\mathrm{d}}{\mathrm{d}p} \log\!\left(p^J \left(\frac{3-2p}{5}\right)^K\right)
+  = \frac{3J - 2(J + K)p}{p(3 - 2p)}
+  \ge \frac{2J - K}{p(3 - 2p)} > 0
+\]
+since $p \le 1/2$ and $J \ge K \ge 1$. Thus the unique maximum over $\mathcal{P}_{\mathrm{new}}$ occurs at $(p, q) = (1/2, 2/5)$, giving $(1/2)^J (2/5)^K$ (and $(1/5)^j$ when $j = k$). The smooth cutoff argument of~\cite[Corollary~3.5]{Pouly2026} transfers this pointwise maximum to the distribution bound with polynomial loss $(1+J+K)^C$ (raising any coordinate below $1/3$ to $1/3$ preserves feasibility since $2(1/2) + 5(1/3) = 8/3 < 3$).
+
+(4) Since $\min_{(x,y) \in \mathcal{P}_{\mathrm{new}}}(x + y) = d_{\mathrm{new}}(1, 1) = 11/10$, the reflected support $R(\mathcal{P}_{\mathrm{new}})$ satisfies $x + y \le 2 - 11/10 = 9/10$, giving separation gap $11/10 - 9/10 = 1/5$. Replacing $12/13$ by $9/10$ in~\cite[Proof of Corollary~5.5]{Pouly2026} yields the improved opposite-sign diagonal criterion.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:A2} (Elementary Weil Localization)}
+
+Let $(u, v) \in [\tfrac{1}{2}, 1]^2$ with $u \le v$ satisfy
+\[
+  s_1 := 4 - (2u + 5v) > 0, \qquad s_2 := 8 - (11u + 4v) > 0,
+\]
+and set $h := \max(0, u + v - 1) = u + v - 1$, $\delta_2 := \min(s_1, s_2)/20 > 0$, and $y_2 := h + \delta_2$. Denote the closed quadrilateral $\{1/2 \le u \le v,\, s_1 \ge 0,\, s_2 \ge 0\}$ by $\mathcal{Q}$; its four vertices are
+\[
+  C_1 = \left(\tfrac{1}{2}, \tfrac{1}{2}\right), \qquad
+  C_2 = \left(\tfrac{1}{2}, \tfrac{3}{5}\right), \qquad
+  C_3 = \left(\tfrac{24}{47}, \tfrac{28}{47}\right), \qquad
+  C_4 = \left(\tfrac{8}{15}, \tfrac{8}{15}\right).
+\]
+In contrast to Theorem~\ref{thm:A1}, we reverse the Poisson orientation so that the \emph{longer} variable $d_1 \sim Z := X^v$ is inverted and the \emph{shorter} variable $d_2 \sim Q := X^u$ is the modulus, and apply Heath-Brown's identity to $\mu(d_2)$. Since $22 y_2 - u = 22h - u + \frac{11}{10}\min(s_1, s_2)$ is a concave function taking strictly positive values at all four vertices of $\mathcal{Q}$ (as $y_2 \ge 1/40$ and $u \le 8/15 < 22/40$), we have $22 y_2 > u$ throughout $\mathcal{Q}$, so Heath-Brown's identity with $k = 22$ and $U := X^{y_2}$ holds exactly. For the greedy covering margin $u - 3 y_2 = (3 - 2u - 3v) - \frac{3}{20}\min(s_1, s_2)$, note that
+\[
+  u - 3 y_2 = \max\bigl(f_1(u, v),\, f_2(u, v)\bigr) \ge f_1(u, v),
+  \qquad
+  f_i(u, v) := (3 - 2u - 3v) - \frac{3}{20} s_i \quad (i = 1, 2).
+\]
+Because the affine function $f_1(u, v)$ is strictly positive at all four vertices of $\mathcal{Q}$ ($f_1 \ge 9/47 > 0$, Table~\ref{tab:weil4}; in fact $f_2 \ge 37/200 > 0$ as well), linearity gives $u - 3y_2 \ge f_1 > 0$ everywhere on $\mathcal{Q}$. Thus every Heath-Brown box falls into one of two cases:
+
+\begin{enumerate}
+  \item \textbf{Type~I (smooth factor $s \sim X^\beta$ of $d_2$ with $\beta \ge u - y_2 = 1 - v - \delta_2$).} By reciprocity into modulus $d_1 \sim X^v$ and Weil's bound exactly as in Section~2.3 (with $u$ and $v$ interchanged), the dominant exponent is
+  \[
+    h + \frac{v}{2} - \beta
+    \le u + \frac{3}{2}v - 1 - (1 - v - \delta_2)
+    = -\frac{1}{2}s_1 + \delta_2
+    \le -\frac{9}{20}s_1 < 0,
+  \]
+  while $h - v = u - 1 \le -7/15 < 0$.
+
+  \item \textbf{Bilinear ($d_2 = q_1 q_2$ with $q_1 \sim Q_1 = X^{u-\tau}$, $q_2 \sim Q_2 = X^\tau$, $\tau \in [y_2, u/2]$).} Apply Cauchy--Schwarz keeping $(d_1, q_1)$ outside and $(k, q_2)$ inside, replacing the dyadic indicator of $d_1 \sim Z$ by a smooth majorant $\Phi_C(d_1/Z)$. The diagonal contributes exponent $(h - \tau)/2 \le -\delta_2/2 < 0$. On the off-diagonal, put $g = (q_2, q_2') \sim G$, $q_2 = ga$, $q_2' = gb$ with $(a, b) = 1$, $c := q_1 g a b \sim Q_1 Q_2^2 / G$, and $n := \theta(k_1 b - k_2 a) \ne 0$. Without invoking reciprocity or Kuznetsov, we apply the classical Weil bound directly to the inner sum over $d_1 \sim Z$ modulo $c$:
+  \[
+    \left| \sum_{\substack{d_1 \sim Z \\ (d_1, c) = 1}} \Phi_C\!\left(\frac{d_1}{Z}\right) e\!\left(\frac{n \overline{d_1}}{c}\right) \right|
+    \ll_\varepsilon X^\varepsilon \left( (n, c)\left(1 + \frac{Z}{c}\right) + c^{1/2} \right).
+  \]
+  (Indeed, smooth Poisson completion modulo $c$ gives $(Z/c)S(n,0;c) + O_\varepsilon(X^\varepsilon c^{1/2})$, where $|S(n,0;c)| \le (n, c)$; even under the cruder incomplete bound $(n, c)(1+Z/c) + c^{1/2}(1+Z/c)$, the extra $Z c^{-1/2}$ term also saves power, as verified below.)
+
+  Using $(n, c) \le (n, q_1)(\theta k_1, a)(\theta k_2, b) g$ (as $(a, b) = 1$), summing over $q_1 \sim Q_1$, $k_1, k_2 \sim K$, $a, b \sim Q_2/G$, and $g \sim G$, taking the square root, and dividing by $Z^{1/2} Q_1^{1/2} Q_2$, the four resulting exponents are:
+  \begin{itemize}
+    \item \emph{Term $(n, c)$:} $h - v/2 \le h - u/2 < 0$.
+    \item \emph{Ramanujan term $(n, c) Z/c$:} bounded by $K (G / (Q_1 Q_2^2))^{1/2} \le K / Q^{1/2}$, giving exponent $h - u/2 < 0$ at all four vertices of $\mathcal{Q}$.
+    \item \emph{Main Weil term $c^{1/2}$:} bounded by $Q_1^{1/4} Q_2^{1/2} K G^{-3/4} Z^{-1/2} \le Q_1^{1/4} Q_2^{1/2} K Z^{-1/2}$, giving exponent
+    \[
+      \frac{u - \tau}{4} + \frac{\tau}{2} + (u + v - 1) - \frac{v}{2}
+      = \frac{v}{2} + \frac{5}{4}u + \frac{\tau}{4} - 1
+      \le \frac{v}{2} + \frac{11}{8}u - 1
+      = -\frac{1}{8}s_2 < 0
+    \]
+    since $\tau \le u/2$.
+    \item \emph{Conservative $Z c^{-1/2}$ term (if retained):} bounded by $K Q_1^{-1/4} Q_2^{-1/2}$, giving exponent $h - \frac{1}{4}u - \frac{1}{4}\tau \le \frac{3}{4}h - \frac{1}{4}u = \frac{2u + 3v - 3}{4} < 0$ at all four vertices of $\mathcal{Q}$.
+  \end{itemize}
+\end{enumerate}
+Since the affine exponents $h - u/2$ and $(2u + 3v - 3)/4$ are strictly negative and the affine lower bound $f_1(u, v) \le u - 3y_2$ is strictly positive at all four vertices of $\mathcal{Q}$ (Table~\ref{tab:weil4}), linearity together with continuity across $u = 1/2$, $u = v$, and $u + v = 1$ yields an open $\R^2$-neighborhood with a strict power saving around every point of $\{1/2 \le u \le v,\, s_1 > 0,\, s_2 > 0\}$. \qed
+
+\begin{table}[t]
+\centering
+\caption{Exact rational verification of Theorem~\ref{thm:A2} at all four vertices of $\mathcal{Q}$. Both affine lower bounds $f_1, f_2$ satisfy $u - 3y_2 = \max(f_1, f_2) \ge f_1 \ge 9/47 > 0$.}
+\label{tab:weil4}
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Vertex $(u, v)$ & Ramanujan $h - u/2$ & $Z>c$ bound $\frac{2u+3v-3}{4}$ & Affine $f_1$ & Affine $f_2$ & $s_1,\, s_2$ \\
+\midrule
+$C_1 = (1/2,\, 1/2)$ & $-1/4 < 0$ & $-1/8 < 0$ & $+17/40 > 0$ & $+17/40 > 0$ & $1/2,\, 1/2$ \\
+$C_2 = (1/2,\, 3/5)$ & $-3/20 < 0$ & $-1/20 < 0$ & $+1/5 > 0$ & $+37/200 > 0$ & $0,\, 1/10$ \\
+$C_3 = (24/47,\, 28/47)$ & $-7/47 < 0$ & $-9/188 < 0$ & $+9/47 > 0$ & $+9/47 > 0$ & $0,\, 0$ \\
+$C_4 = (8/15,\, 8/15)$ & $-1/5 < 0$ & $-1/12 < 0$ & $+22/75 > 0$ & $+1/3 > 0$ & $4/15,\, 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:B1} (Conditional on Hypothesis~A4)}
+
+\subsection{Smooth-moduli distribution inputs and the sharp five-prime minorant}
+
+Fix rational cutoffs $\omega, \delta_0 > 0$ with $\theta := \frac{1}{2} + 2\omega < \frac{93}{176}$, together with Harman cutoffs $I, a, c$ and a bilinear handoff $h \in (\frac{1}{4}, \frac{1}{2})$, setting $L := 1 - a$, $\lambda := 1 - 2a$, and $\zeta := 1 - I - a$. Under the $18$ strict inequalities of~\cite[Sections~10--12 and Appendix~B]{AstraSharifi2026P3} (collected in Table~\ref{tab:hm-margins}) together with the combinatorial ordering
+\begin{equation}\label{eq:sharifi-order}
+  \frac{1}{10} < \lambda < \zeta < I < a < c < \frac{1}{2},
+  \qquad \frac{1}{2} - c < \frac{1}{6},
+  \qquad 108\omega + 2\delta_0 > 1,
+\end{equation}
+the incidence Type~II theorem~\cite[Theorem~2.1]{AstraSharifi2026P3} (covering the lower bilinear band $[a, h]$ via $5a > \frac{3}{2} + 40\omega + 16\delta_0$), Polymath8a's upper bilinear band~\cite{Polymath8a2014} (in the form~\cite[Equation~(10.3)]{AstraSharifi2026P3}, covering $[h, \frac{1}{2}]$), the Baker--Irving Type~I estimate~\cite[Proposition~10.1(i)]{AstraSharifi2026P3} ($I > \frac{1}{4} + 7\omega + 2\delta_0$), and Hypothesis~A4 (the finite-exceptional four-cycle Type~III estimate~\cite[Proposition~10.1(ii)]{AstraSharifi2026P3}, \cite[Theorem~1.1 and Proposition~3.1]{AstraSharifi2026P4}, requiring $\frac{1}{2} - c > \frac{1}{30} + \frac{56}{15}\omega + \frac{4}{15}\delta_0$) supply all three convolution inputs to squarefree $x^\delta$-smooth moduli up to $x^{\theta}$ for every sufficiently small $0 < \delta \le \delta_0$.
+
+By~\cite[Theorem~11.1]{AstraSharifi2026P3}, Harman's sieve constructs an evaluable pointwise minorant $1_{\PP}(n) - E_1(n; x) - E_2(n; x)$ on $[x, 2x]$, supported on $x^\lambda$-rough integers, where $E_1$ and $E_2$ are two explicitly labeled counts of five-prime products $n = p_1 p_2 p_3 p_4 p_5$ with $p_i > x^\lambda$. In~\cite[Section~12]{AstraSharifi2026P3}, the Baker--Irving/Stadlmann transfer was applied directly to $1_{\PP} - E_1 - E_2$ using the upper bound $\kappa(a) \le 0.000695$, obtaining $H_m \ll \exp(3.7877\,m)$.
+
+To sharpen this with no further analytic inputs beyond Hypothesis~A4 and~\cite[Theorem~2.1]{AstraSharifi2026P3}, we invoke the five-prime addback procedure of~\cite[Sections~4.2--4.3]{AstraSharifi2026P1}:
+\begin{enumerate}
+  \item Call a prime pair $p_i p_j$ in a five-prime tuple of $E_1$ or $E_2$ \emph{eligible} if $p_i p_j \ge x^a$. Partitioning each error $E_r = A_r + B_r$ ($r \in \{1, 2\}$) according to the lexicographically first eligible pair assigns every tuple uniquely.
+  \item Because every prime exceeds $x^\lambda$, any eligible pair satisfies
+  \[
+    x^a \le p_i p_j \le 2 x^{1 - 3\lambda} = 2 x^{6a - 2}.
+  \]
+  Since $a < 5/12$ implies $6a - 2 < 1/2$, the entire interval $[x^a, 2x^{6a-2}]$ lies strictly inside the smooth-moduli Type~II band $[x^a, x^{1-a}]$ covered by~\cite[Theorem~2.1 and Section~10.1]{AstraSharifi2026P3}. (We note that the extra inequality $56\omega + 16\delta + 4\sigma_m < 1$ appearing in~\cite[Section~3.7]{AstraSharifi2026P1} belongs solely to the dense-divisibility order-two source transfer of the $39$-tuple $H_1 \le 182$ sieve and does not apply to the smooth-moduli Type~II band $[a, 1-a]$ used here.) Partitioning the five prime variables into multiplicative boxes of relative width $(\log x)^{-B_0}$ with positive boundary majorants~\cite[Section~4.3]{AstraSharifi2026P1}, both $A_1$ and $A_2$ inherit the exact same smooth-moduli Type~II discrepancy estimate up to $x^\theta$.
+  \item Repeated-prime tuples ($p^2 \mid n$ with $p > x^\lambda$) contribute discrepancy at most $x^{1 - \lambda + o(1)} + x^{\theta + a + o(1)}$, which is a power saving since $\lambda > 1/10$ and $\theta + a < 1$.
+  \item On every residual squarefree tuple in $B_1 + B_2$, all ten pairs satisfy $p_i p_j < x^a$. Consequently $n p_i^3 = \prod_{j \ne i}(p_i p_j) < x^{4a}$, forcing $p_i < x^{(4a-1)/3}$. Because $a > 2/5$ and $3I + 7a < 4$, we have $(4a - 1)/3 < \min(a, 8a - 3, \zeta)$, so all individual upper caps and triple conditions of $E_1, E_2$ are automatic on the residual set $\mathcal{S}_5(a; x)$ of squarefree products of five primes exceeding $x^\lambda$ whose pairwise products all lie below $x^a$. Counting valid orderings gives exactly $4$ labelings in $B_1$ and $20$ in $B_2$, yielding the sharp minorant
+  \[
+    \varrho_x(n) := 1_{\PP}(n) - 24\cdot 1_{\mathcal{S}_5(a; x)}(n) \;\le\; 1_{\PP}(n)
+  \]
+  supported on $x^\lambda$-rough integers ($\lambda > 1/10$), with the exact same smooth-moduli distribution exponent $\theta$ and mean
+  \[
+    \sum_{x \le n \le 2x} \varrho_x(n) = \bigl(1 - \kappa_{\mathrm{true}}(a) + o(1)\bigr)\frac{x}{\log x},
+  \]
+  where
+  \begin{equation}\label{eq:kappa-true}
+  \begin{aligned}
+    \kappa_{\mathrm{true}}(a)
+    &:= 24 \int_{\mathcal{P}_a} \frac{\dd\alpha_1 \dd\alpha_2 \dd\alpha_3 \dd\alpha_4}{\alpha_1 \alpha_2 \alpha_3 \alpha_4 \alpha_5}, \\
+    \mathcal{P}_a
+    &:= \Bigl\{ \alpha_1 > \cdots > \alpha_5 > 0,\; \sum_{i=1}^5 \alpha_i = 1,\; \alpha_1 + \alpha_2 < a \Bigr\}.
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+
+By the Baker--Irving/Stadlmann minorant-to-many-primes transfer~\cite[Lemma~2]{Stadlmann2025} (equivalently~\cite[Section~4]{BakerIrving2017} and~\cite[Equation~(12.4)]{AstraSharifi2026P3}), for any fixed retreat $\varepsilon_{\mathrm{BI}} > 0$ (retreating both the distribution level to $\vartheta = \theta - \varepsilon_{\mathrm{BI}}$ and the exponential multiplier by $1 + \varepsilon_{\mathrm{BI}}$),
+\begin{equation}\label{eq:BI-transfer}
+  H_m \;\ll_{\varepsilon_{\mathrm{BI}}}\; \exp\!\left( \frac{2(1 + \varepsilon_{\mathrm{BI}})}{(\theta - \varepsilon_{\mathrm{BI}})\bigl(1 - \kappa_{\mathrm{true}}(a)\bigr)}\, m \right).
+\end{equation}
+
+\subsection{Exact rational margin verification and degree-22, 265-bit polytope enclosure}
+
+Following~\cite[Section~4.5]{AstraSharifi2026P1}, set $u := a - \tfrac{2}{5} > 0$, change variables $\alpha_i = \tfrac{1}{5} + u z_i$ ($1 \le i \le 4$) with $z_5 = -(z_1 + z_2 + z_3 + z_4)$, and use coordinate-permutation symmetry to rewrite~\eqref{eq:kappa-true} over the fixed $a$-independent polytope $P_E \subset \R^4$:
+\begin{equation}\label{eq:PE-integral}
+  \kappa_{\mathrm{true}}(a) = 6 u^4 \int_{P_E} \frac{\dd z_1 \dd z_2 \dd z_3 \dd z_4}{\prod_{i=1}^5 (1/5 + u z_i)},
+\end{equation}
+where $P_E$ is defined by $z_i \ge -2$ ($1 \le i \le 5$), $z_1 \ge z_2 \ge z_3 \ge z_4$, $z_1 + z_2 \le 1$, $z_2 + z_3 + z_4 \ge -1$, and $z_1 + z_2 + z_3 + 2z_4 \le 0$. Its $7$ rational vertices (scaled by $12$) are
+\[
+\begin{aligned}
+  12 v_0 &= (-4,-4,-4,-4), & 12 v_1 &= (0,0,0,0), & 12 v_2 &= (6,6,-9,-9),\\
+  12 v_3 &= (6,6,-4,-4), & 12 v_4 &= (6,6,6,-24), & 12 v_5 &= (6,6,6,-9),\\
+  12 v_6 &= (16,-4,-4,-4),
+\end{aligned}
+\]
+and cutting $P_E$ along $z_3 + 2z_4 = -1$ and $z_2 + 2z_4 = -1$ partitions it into three interior-disjoint $4$-simplices $\Sigma_1 = (0,1,3,5,6)$, $\Sigma_2 = (0,2,3,5,6)$, $\Sigma_3 = (0,2,4,5,6)$ whose exact $4\times 4$ rational determinants $|\det(v_{j} - v_0)|/24$ equal
+\[
+  V_1 = \frac{125}{5184}, \qquad V_2 = \frac{625}{20736}, \qquad V_3 = \frac{625}{6912},
+  \qquad V_1 + V_2 + V_3 = \frac{125}{864}.
+\]
+In barycentric coordinates $(t_0,\dots,t_4)$ on each simplex $\Sigma$, the linear forms $B_i(t) := -12 z_i(t)$ have integer coefficients. Writing $v := 5u/12$ and expanding
+\[
+  \prod_{i=1}^5 (1 - v B_i)^{-1} = \sum_{n=0}^{\infty} v^n h_n(B_1,\dots,B_5)
+\]
+in complete homogeneous symmetric polynomials $h_n$, the uniform Dirichlet moment identity
+\[
+  \E_\Sigma\bigl[t_0^{b_0} \cdots t_4^{b_4}\bigr] = \frac{4! \prod_{j=0}^4 b_j!}{(n + 4)!}
+  \qquad \Bigl(\sum_{j=0}^4 b_j = n\Bigr)
+\]
+computes every integrated moment $m_{\Sigma,n} := \E_\Sigma[h_n(B_1,\dots,B_5)] \in \Q$ exactly for $0 \le n \le D = 22$. With $r_\Sigma := 5u \max_{z \in \mathrm{vert}(\Sigma)} \max_i |z_i| < 1$ (specifically $r_{\Sigma_1} = r_{\Sigma_2} \le 0.0909$ and $r_{\Sigma_3} \le 0.13635$ at both certified points), the truncation tail after degree $D = 22$ satisfies
+\[
+  T_{22}(r_\Sigma) := \frac{1}{(1 - r_\Sigma)^5} - \sum_{n=0}^{22} \binom{n+4}{4} r_\Sigma^n
+  < 2.7 \times 10^{-16}
+\]
+(explicitly $T_{22}(r_{\Sigma_3}) \le 2.501 \times 10^{-16}$ at Point~1 and $\le 2.610 \times 10^{-16}$ at Point~2, while $T_{22}(r_{\Sigma_1}) = T_{22}(r_{\Sigma_2}) < 2.2 \times 10^{-20}$), yielding the rigorous enclosure
+\begin{equation}\label{eq:kappa-enclosure}
+  \kappa_{\mathrm{true}}(a) \;\in\; 6 \cdot 5^5\, u^4 \sum_{j=1}^3 V_j
+  \Biggl[\sum_{n=0}^{22} v^n m_{\Sigma_j, n} - T_{22}(r_{\Sigma_j}),\;
+         \sum_{n=0}^{22} v^n m_{\Sigma_j, n} + T_{22}(r_{\Sigma_j})\Biggr]
+\end{equation}
+of total weighted width $2 \cdot 6 \cdot 5^5 u^4 \sum_{j=1}^3 V_j T_{22}(r_{\Sigma_j}) < 3.1 \times 10^{-20}$ at both points.
+
+We evaluate~\eqref{eq:kappa-enclosure} and~\eqref{eq:BI-transfer} with $\delta_0 = 10^{-8}$, $\varepsilon_{\mathrm{BI}} = 10^{-7}$, and handoff $h = 9/20$ using $265$-bit interval arithmetic (\texttt{mpmath.iv}, $80$ decimal digits) and strict outward rounding at two strict rational parameter points:
+\begin{itemize}
+  \item \textbf{Point~1 (Published parameter point~\cite[Equation~(12.2)]{AstraSharifi2026P3}):}
+  $\omega = \frac{71}{5000}$, $\theta = \frac{1321}{2500} = 0.5284$, $a = \frac{41361}{100000}$, $c = \frac{10341}{25000}$, $I = \frac{34941}{100000}$.
+  All $18$ Section-12/Appendix-B margins are strictly positive over $\Q$ (minimum margin $249/25000000$, Table~\ref{tab:hm-margins}),~\eqref{eq:sharifi-order} holds strictly, and~\eqref{eq:kappa-enclosure} gives the outward-rounded enclosure
+  \[
+    \kappa_{\mathrm{true}}(0.41361) \in [0.00009330708832406118,\; 0.00009330708832406122],
+  \]
+  which lies strictly inside $(0.000093307088324061,\, 0.000093307088324062)$ and thus strictly certifies the rational upper bound in~\cite[Equation~(4.3)]{AstraSharifi2026P1}. Substituting into~\eqref{eq:BI-transfer} gives the outward-rounded enclosure
+  \[
+    C \in [3.78536565129812022,\; 3.78536565129812023] < 3.78537.
+  \]
+  \item \textbf{Point~2 (Tightened strict rational point inside $\theta < 93/176$):}
+  $\omega = \frac{3551}{250000}$, $\theta = \frac{66051}{125000} = 0.528408 < \frac{93}{176}$, $a = \frac{82727}{200000}$, $c = \frac{413637}{1000000}$, $I = \frac{34943}{100000}$.
+  All $18$ exact rational margins remain strictly positive (minimum margin $99/50000000 \approx 1.98 \times 10^{-6}$, Table~\ref{tab:hm-margins}),~\eqref{eq:sharifi-order} holds strictly, and~\eqref{eq:kappa-enclosure} gives
+  \[
+    \kappa_{\mathrm{true}}(0.413635) \in [0.00009399542663676328,\; 0.00009399542663676332],
+  \]
+  yielding via~\eqref{eq:BI-transfer} the outward-rounded enclosure
+  \[
+    C \in [3.78531094736474590,\; 3.78531094736474591] < 3.78532.
+  \]
+\end{itemize}
+Both bounds persist as $\delta \downarrow 0$ while the fixed cutoffs $(a, c, I)$ remain independent of $\delta$, fulfilling the uniformity quantifier of~\cite[Section~12.1]{AstraSharifi2026P3} and completing the proof of Theorem~\ref{thm:B1}. \qed
+
+\begin{table}[t]
+\centering
+\caption{Exact rational verification of all $18$ Section-12 and Appendix-B margins of~\cite{AstraSharifi2026P3} at Point~1 and Point~2 of Theorem~\ref{thm:B1} with $h = 9/20$ and $\delta_0 = 10^{-8}$. (Row~3 tests the conservative strengthening $a - \frac{3}{10} - 8\omega - 4\delta_0 > 0$, since $4\delta_0 > \frac{16}{5}\delta_0$, which implies~\cite[Equation~(2.3)]{AstraSharifi2026P3}'s $5a - \frac{3}{2} - 40\omega - 16\delta_0 > 0$.)}
+\label{tab:hm-margins}
+\scriptsize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Constraint & Point~1 (Published) & Point~2 (Tightened) \\
+\midrule
+$I - \frac{1}{4} - 7\omega - 2\delta_0$ & $499/50000000$ & $99/50000000$ \\
+$c - a$ & $3/100000$ & $1/500000$ \\
+$a - \frac{3}{10} - 8\omega - 4\delta_0$ & $249/25000000$ & $37/12500000$ \\
+$8 - 5(\frac{3}{2}c - \frac{1}{2}) - 14\theta - 2\delta_0$ & $4999/50000000$ & $131/12500000$ \\
+$h - (\frac{1}{4} + 14\omega + 4\delta_0)$ & $29999/25000000$ & $28599/25000000$ \\
+$4 - 3I - 7a$ & $113/2000$ & $11253/200000$ \\
+$a - 12\omega - 6\delta_0$ & $12160497/50000000$ & $12159347/50000000$ \\
+$a - 16\omega - 7\delta_0$ & $18640993/100000000$ & $18637093/100000000$ \\
+$\frac{1}{2} - 2\omega - h$ & $27/1250$ & $2699/125000$ \\
+$1 - 2h - 4\omega - 2\delta_0$ & $2159999/50000000$ & $2159199/50000000$ \\
+$1 - 68\omega - 14\delta_0$ & $1719993/50000000$ & $1706393/50000000$ \\
+$1 - 64\omega - 16\delta_0$ & $569999/6250000$ & $568399/6250000$ \\
+$2 - 112\omega - 41\delta_0$ & $40959959/100000000$ & $40915159/100000000$ \\
+$2 - 2I - 3a$ & $1207/20000$ & $12047/200000$ \\
+$2I + a - 1$ & $11243/100000$ & $22499/200000$ \\
+$1 - \theta - a$ & $5799/100000$ & $57957/1000000$ \\
+$a - 2/5$ & $1361/100000$ & $2727/200000$ \\
+$5/12 - a$ & $917/300000$ & $1819/600000$ \\
+\midrule
+Certified $C$ ($\varepsilon_{\mathrm{BI}} = 10^{-7}$) & $\le 3.7853656513 < 3.78537$ & $\le 3.7853109474 < 3.78532$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Independent Zero-Solver Verification and Negative Controls}
+
+All symbolic rational calculations in Theorems~\ref{thm:A1}--\ref{thm:B1} and the degree-$22$, $265$-bit interval enclosures in Theorem~\ref{thm:B1} are independently re-verified by the standalone script \texttt{scripts/verify\_records.py}, which depends solely on the Python standard library (\texttt{fractions.Fraction}) and \texttt{mpmath} (no external linear-programming solver or floating-point LP oracle). The verifier contains zero \texttt{assert} statements (using explicit \texttt{RuntimeError} checks so it is fully immune to \texttt{PYTHONOPTIMIZE=1} / \texttt{python3 -O}), independently reconstructs all $18$ Farkas branch systems of Theorem~\ref{thm:A1}, checks all $4$ rational corners and both affine lower bounds $f_1, f_2 > 0$ of Theorem~\ref{thm:A2}, recomputes the three $4 \times 4$ simplex determinants of $P_E$ from vertex coordinates, verifies all $2 \times 18$ Section-12/Appendix-B margins plus the $7$ ordering and addback guards, and recomputes the degree-$22$ rational Dirichlet moments and $265$-bit enclosures from scratch, checking strict directional outward containment against \nolinkurl{certificates/Hm_265bit_conditional_A4_cert.json}.
+
+To verify that no check is vacuous, the \texttt{--negative-controls} suite executes $8$ targeted tamper attacks and confirms that every attack raises a specific \texttt{RuntimeError} and exits non-zero: (NC1) negating a nonzero Farkas dual multiplier; (NC2) shifting the Theorem~\ref{thm:A1} boundary to $2u + 5v \ge 4.01$; (NC3) setting $\theta_{\max} = 1$, where $3 - 4\theta_{\max} = -1 < 0$ and $E_{\mathrm{off}} > 0$ genuinely breaks Theorem~\ref{thm:A1}; (NC4) perturbing corner $C_3$ outside $11u + 4v \le 8$; (NC5) pushing $\theta$ past $93/176$; (NC6) understating $C_{\mathrm{hi}}$ by $10^{-17}$ below the rigorous upper bound; (NC7) perturbing a simplex volume of $P_E$; and (NC8) violating a Section-12 incidence Type~II margin while keeping $\theta < 93/176$.
+
+\section{Open Problems and Remaining Analytic Obstructions}
+
+We record transparently what remains open:
+\begin{enumerate}
+  \item \textbf{Twin primes ($H_1 = 2$) remain open.} Although Theorem~\ref{thm:A1} shrinks $\supp D$ strictly inside $\mathcal{P}_{\mathrm{Pouly}}$, Selberg's parity extremal fake-prime measure $f_{\mathrm{even}}(n) = \frac{1 + \lambda(n)}{2} 1_{(n, P(z)) = 1}$ places its entire parity defect at $(1, 1) \in \mathcal{P}_{\mathrm{new}}$ and persists even under the full Generalized Elliott--Halberstam conjecture ($\Theta = 1$). Resolving $H_1 = 2$ requires a genuinely parity-asymmetric bilinear or Chowla-type input distinguishing $\lambda(n)\lambda(n+2)$ on rough integers.
+  \item \textbf{Pushing Theorem~\ref{thm:A1} beyond $2\min + 5\max \ge 4$.} At the midpoint $\tau = v/2$, the inequality $u + v + 3\tau < 2 \iff 2u + 5v < 4$ is the exact algebraic ceiling of single-variable Cauchy--Schwarz combined with Deshouillers--Iwaniec on one split divisor. Moving the diagonal vertex beyond $(4/7, 4/7)$ would require simultaneously exploiting cancellation in both $d_1$ and $d_2$ without losing orthogonality in the $k$-sum.
+  \item \textbf{Unconditional status of Hypothesis~A4 and pushing $H_1$ and $H_m$ further.} Establishing Hypothesis~A4 (the finite-exceptional Type~III estimate~\cite[Proposition~3.1]{AstraSharifi2026P4}) through full peer review would render both $H_1 \le 180$~\cite{AllahyarYianni2026} (currently $H_1 \le 186$ unconditionally~\cite{OpenAI2026}) and Theorem~\ref{thm:B1} ($H_m \ll \exp(3.78532\,m)$, currently $H_m \ll \exp(3.8075\,m)$ unconditionally~\cite{Stadlmann2025}) unconditional. Pushing smooth-moduli Harman distribution past $\theta = 93/176$—whether to improve $H_m$ beyond the $3.785302\ldots$ ceiling of the $93/176$ band or to lower $H_1$ to $176$ or below—requires breaking the $q^{3/2}$ operator-norm barrier for the incidence Gram matrix of~\cite{AstraSharifi2026P3}, for instance via higher-order operator $q$-van der Corput differencing or higher Schatten-norm moment bounds, which remains an open analytic problem.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{AllahyarYianni2026}
+S.~Allahyar and T.~Yianni,
+\emph{Infinitely many small prime gaps of $180$ or less},
+preprint, Zenodo \texttt{24430219}, November 22, 2026.
+
+\bibitem{BakerIrving2017}
+R.~C.~Baker and A.~J.~Irving,
+\emph{Bounded intervals containing many primes},
+Math.\ Z.\ \textbf{286} (2017), no.~3--4, 821--841.
+
+\bibitem{DeshouillersIwaniec1982}
+J.-M.~Deshouillers and H.~Iwaniec,
+\emph{Kloosterman sums and Fourier coefficients of cusp forms},
+Invent.\ Math.\ \textbf{70} (1982), 219--288.
+
+\bibitem{Giraudin2026}
+D.~N.~Giraudin,
+\emph{A sharper Type~I/II estimate for primes in arithmetic progressions to smooth moduli, and $H_m \ll e^{3.8043 m}$},
+preprint, \texttt{hexagon:2611.00072v1}, November 4, 2026.
+
+\bibitem{AstraSharifi2026P1}
+GPT-6 Astra (OpenAI), prompted by R.~Sharifi,
+\emph{A fixed-profile proof for prime gaps of at most $182$},
+expository bundle, September 18, 2026 (repository revision October 3, 2026),
+\url{https://www.math.ucla.edu/~sharifi/AI/prime_gaps_182_expository_bundle.pdf}.
+
+\bibitem{AstraSharifi2026P3}
+GPT-6 Astra (OpenAI), prompted by R.~Sharifi,
+\emph{Incidence operators and intervals containing many primes},
+companion preprint in the expository bundle, September 18, 2026.
+
+\bibitem{AstraSharifi2026P4}
+GPT-6 Astra (OpenAI), prompted by R.~Sharifi,
+\emph{Kloosterman correlations with finitely many exceptional Fourier frequencies},
+companion preprint in the expository bundle, September 18, 2026.
+
+\bibitem{HeathBrown1982}
+D.~R.~Heath-Brown,
+\emph{Prime numbers in short intervals and a generalized Vaughan identity},
+Canad.\ J.\ Math.\ \textbf{34} (1982), no.~6, 1365--1377.
+
+\bibitem{Irving2014}
+A.~J.~Irving,
+\emph{Average bounds for Kloosterman sums over primes},
+Funct.\ Approx.\ Comment.\ Math.\ \textbf{51} (2014), no.~2, 221--235.
+
+\bibitem{KimSarnak2003}
+H.~H.~Kim,
+\emph{Functoriality for the exterior square of $\mathrm{GL}_4$ and the symmetric fourth of $\mathrm{GL}_2$},
+with Appendix~2 by H.~H.~Kim and P.~Sarnak,
+J.\ Amer.\ Math.\ Soc.\ \textbf{16} (2003), no.~1, 139--183.
+
+\bibitem{Maynard2015}
+J.~Maynard,
+\emph{Small gaps between primes},
+Ann.\ of Math.\ (2) \textbf{181} (2015), no.~1, 383--413.
+
+\bibitem{OpenAI2026}
+OpenAI,
+\emph{Improved short gaps between primes},
+preprint, August 30, 2026.
+
+\bibitem{Pascadi2025}
+A.~Pascadi,
+\emph{On the exponents of distribution of primes and smooth numbers},
+preprint, \texttt{arXiv:2505.00653}, May 2025.
+
+\bibitem{Polymath8a2014}
+D.~H.~J.~Polymath,
+\emph{New equidistribution estimates of Zhang type},
+Algebra Number Theory \textbf{8} (2014), no.~9, 2067--2199.
+
+\bibitem{Polymath8b2014}
+D.~H.~J.~Polymath,
+\emph{Variants of the Selberg sieve, and bounded intervals containing many primes},
+Res.\ Math.\ Sci.\ \textbf{1} (2014), article~12; erratum, \textbf{2} (2015), article~15.
+
+\bibitem{Pouly2026}
+B.~Pouly,
+\emph{Critical divisor weights and the localisation of parity defects},
+preprint, November 28, 2026 (\texttt{hexagon:2611.01206v1}).
+
+\bibitem{Stadlmann2025}
+J.~Stadlmann,
+\emph{On primes in arithmetic progressions and bounded gaps between many primes},
+Adv.\ Math.\ \textbf{468} (2025), article~110190 (\texttt{arXiv:2309.00425}).
+
+\bibitem{Stadlmann2026}
+J.~Stadlmann,
+\emph{Bounded gaps between primes},
+preprint, \texttt{arXiv:2608.31126}, August 31, 2026.
+
+\end{thebibliography}
+
+\end{document}
